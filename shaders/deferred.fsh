@@ -179,7 +179,8 @@ void main() {
 
     float roughness = clamp(1.0 - smoothness, 0.04, 0.98);
     bool isFoliage = (matId > 0.10 && matId < 0.22);
-    bool isMetallic = (matId > 0.28 && matId < 0.45);
+    bool isMetallic = (matId > 0.28 && matId < 0.39);
+    bool isOreGem = (matId >= 0.39 && matId < 0.46);
     bool isWarmEmissive = (matId > 0.48 && matId < 0.56);
     bool isLava = (matId >= 0.57 && matId < 0.63);
     bool isCoolEmissive = (matId >= 0.65 && matId < 0.76);
@@ -204,7 +205,7 @@ void main() {
     float ndoth = max(dot(worldNormal, halfVec), 0.0);
     float vdoth = max(dot(viewToCam, halfVec), 0.0);
 
-    float metallic = isMetallic ? 0.85 : 0.0;
+    float metallic = (isMetallic || isOreGem) ? 0.80 : 0.0;
     vec3 f0 = mix(vec3(0.04), albedo, metallic);
     vec3 F = fresnelSchlick(vdoth, f0);
     vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
@@ -249,9 +250,12 @@ void main() {
     vec3 caveFloor = vec3(0.0018, 0.0022, 0.0032) * (1.0 + nightVision * 55.0);
     vec3 ambient = albedo * (skyAmb * pow(skyLight, 1.55) * hemi + caveFloor);
 
-    // 4. HDR Self-Emission for light-emitting blocks & procedural molten lava
+    // 4. HDR Self-Emission for light-emitting blocks, procedural lava & subtle crystalline ore gleam
     vec3 emission = vec3(0.0);
-    if (isWarmEmissive) {
+    if (isOreGem) {
+        // Subtle gem shimmer on protruding ore crystals so they glint naturally in caves
+        emission = albedo * 0.26;
+    } else if (isWarmEmissive) {
         emission = albedo * vec3(3.2, 2.0, 0.95);
     } else if (isLava) {
         // Temperature-driven HDR lava radiance: dark viscous eddies stay rich, hot golden cores glow & bloom!

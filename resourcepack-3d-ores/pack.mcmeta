@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "pack_format": 69,
+    "min_format": 34,
+    "max_format": 99,
+    "supported_formats": [34, 99],
+    "description": "Real RTX Java - 3D Protruding Ore Crystals (1.21.x)"
+  }
+}

@@ -270,6 +270,24 @@ void main() {
         albedo.rgb = computeCustomLava(worldPos, n, frameTimeCounter, heat);
         matId = 0.60;
         smoothness = heat; // Pass temperature heat in smoothness channel for HDR lava glow!
+    } else if (abs(blockId - 10011.0) < 0.5) {
+        // 3D Protruding Ore Blocks: crystal pixels get glossy gem specular + subtle glint, rock keeps 3D stone PBR!
+        float maxC = max(albedo.r, max(albedo.g, albedo.b));
+        float minC = min(albedo.r, min(albedo.g, albedo.b));
+        float chroma = maxC - minC;
+        bool isGemCrystal = (chroma > 0.12) || (luma > 0.58);
+        if (isGemCrystal) {
+            smoothness = 0.82;
+            matId = (chroma > 0.18) ? 0.42 : 0.35; // Subtle crystalline shimmer on colored gems (diamond, emerald, gold, redstone, lapis)
+        } else {
+            #ifdef STONE_PBR_RELIEF
+            float creviceAo = 1.0;
+            float mineralSparkle = 0.0;
+            n = computeStoneReliefNormal(n, worldPos, luma, creviceAo, mineralSparkle);
+            albedo.rgb = saturate(albedo.rgb * creviceAo);
+            smoothness = clamp(0.08 + luma * 0.16 + mineralSparkle * 0.22, 0.05, 0.44);
+            #endif
+        }
     } else if (blockLight > 0.94 && luma > 0.52) {
         // Auto-detect modded emissive blocks (Dawn of Time lanterns, Biomes We've Gone glow blocks, etc.)
         matId = 0.52;
