@@ -3,6 +3,11 @@ option.RT_GI_QUALITY.1=Low (High FPS)
 option.RT_GI_QUALITY.2=Medium (Balanced)
 option.RT_GI_QUALITY.3=High (RTX 3060+)
 
+option.LAVA_STYLE=Lava Style
+option.LAVA_STYLE.1=Volcanic Basalt Crust
+option.LAVA_STYLE.2=Molten Fluid Gold
+option.LAVA_STYLE.3=Enhanced Voxel RTX
+
 option.RT_REFLECTIONS=Ray-Traced Reflections
 option.VOLUMETRIC_LIGHT=Volumetric Godrays
 option.CLOUDS_ENABLED=Volumetric Clouds

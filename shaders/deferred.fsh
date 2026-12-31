@@ -112,11 +112,15 @@ vec4 computeScreenSpaceRTGI(
                     float hitMatId = hitMat.a;
 
                     vec3 hitEmission = vec3(0.0);
-                    if (hitMatId > 0.50 && hitMatId < 0.62) {
+                    if (hitMatId > 0.48 && hitMatId < 0.56) {
                         hitEmission = hitAlbedo * vec3(4.5, 2.8, 1.2);
-                    } else if (hitMatId >= 0.62 && hitMatId < 0.78) {
+                    } else if (hitMatId >= 0.57 && hitMatId < 0.63) {
+                        // Procedural lava casts rich fiery orange bounce onto nearby cave walls!
+                        float lavaHeat = hitMat.b;
+                        hitEmission = hitAlbedo * mix(1.4, 5.2, lavaHeat) * vec3(1.15, 0.72, 0.32);
+                    } else if (hitMatId >= 0.65 && hitMatId < 0.76) {
                         hitEmission = hitAlbedo * vec3(1.5, 3.8, 4.5);
-                    } else if (hitMatId >= 0.78 && hitMatId < 0.92) {
+                    } else if (hitMatId >= 0.78 && hitMatId < 0.90) {
                         hitEmission = hitAlbedo * vec3(3.4, 1.2, 3.8);
                     }
 
@@ -176,9 +180,10 @@ void main() {
     float roughness = clamp(1.0 - smoothness, 0.04, 0.98);
     bool isFoliage = (matId > 0.10 && matId < 0.22);
     bool isMetallic = (matId > 0.28 && matId < 0.45);
-    bool isWarmEmissive = (matId > 0.50 && matId < 0.62);
-    bool isCoolEmissive = (matId >= 0.62 && matId < 0.78);
-    bool isPurpleEmissive = (matId >= 0.78 && matId < 0.92);
+    bool isWarmEmissive = (matId > 0.48 && matId < 0.56);
+    bool isLava = (matId >= 0.57 && matId < 0.63);
+    bool isCoolEmissive = (matId >= 0.65 && matId < 0.76);
+    bool isPurpleEmissive = (matId >= 0.78 && matId < 0.90);
 
     float noiseVal = interleavedGradientNoise(gl_FragCoord.xy, frameCounter);
 
@@ -244,10 +249,15 @@ void main() {
     vec3 caveFloor = vec3(0.0018, 0.0022, 0.0032) * (1.0 + nightVision * 55.0);
     vec3 ambient = albedo * (skyAmb * pow(skyLight, 1.55) * hemi + caveFloor);
 
-    // 4. HDR Self-Emission for light-emitting blocks
+    // 4. HDR Self-Emission for light-emitting blocks & procedural molten lava
     vec3 emission = vec3(0.0);
     if (isWarmEmissive) {
         emission = albedo * vec3(3.2, 2.0, 0.95);
+    } else if (isLava) {
+        // Temperature-driven HDR lava radiance: dark viscous eddies stay rich, hot golden cores glow & bloom!
+        float heat = smoothness;
+        float glowMult = mix(0.75, 4.1, heat * heat);
+        emission = albedo * glowMult;
     } else if (isCoolEmissive) {
         emission = albedo * vec3(1.1, 2.8, 3.4);
     } else if (isPurpleEmissive) {
@@ -266,14 +276,15 @@ void main() {
         ssrt = computeScreenSpaceRTGI(viewPos, viewNormal, noiseVal, lightWorldDir, sunCol);
     }
 
-    vec3 totalGi = (rsmGi + ssrt.rgb) * (1.0 - metallic * 0.7);
-    vec3 directLit = directSun + blockLighting + ambient + emission;
+    vec3 totalGi = isLava ? vec3(0.0) : (rsmGi + ssrt.rgb) * (1.0 - metallic * 0.7);
+    vec3 directLit = isLava ? emission : (directSun + blockLighting + ambient + emission);
+    float finalAo = isLava ? 1.0 : ssrt.a;
 
     // Blindness / Warden darkness fade
     float darkMask = saturate(1.0 - max(blindness, darknessFactor) * 0.88);
     directLit *= darkMask;
 
     gl_FragData[0] = vec4(directLit, 1.0);
-    gl_FragData[1] = vec4(totalGi, ssrt.a);
+    gl_FragData[1] = vec4(totalGi, finalAo);
     gl_FragData[2] = vec4(albedo, 1.0);
 }

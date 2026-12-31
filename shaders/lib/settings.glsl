@@ -1,6 +1,7 @@
 // AdrielRTX_PT Configurable Settings (parsed by Iris Shader Settings UI)
 
 #define RT_GI_QUALITY 2 // [1 2 3]
+#define LAVA_STYLE 2 // [1 2 3]
 #define RT_REFLECTIONS // Toggle 3D Ray-Marched Reflections
 #define VOLUMETRIC_LIGHT // Toggle Volumetric Sun Godrays
 #define CLOUDS_ENABLED // Toggle Volumetric Procedural Clouds
