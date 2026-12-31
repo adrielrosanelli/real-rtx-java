@@ -222,7 +222,7 @@ void main() {
     vec3 directSun = (kD * albedo * ndotl + specular) * sunCol * shadow + sss;
 
     // 2. Physical Torch / Block Light + Dynamic Held-Torch Hand Light (supports OffhandTorch!)
-    float torchFalloff = pow(blockLight, 2.35) * 1.35 + pow(blockLight, 6.0) * 1.65;
+    float torchFalloff = pow(blockLight, 2.4) * 0.78 + pow(blockLight, 6.0) * 0.62;
     vec3 torchColor = mix(vec3(1.0, 0.62, 0.34), vec3(1.0, 0.86, 0.68), blockLight);
 
     // Dynamic hand torchlight
@@ -233,7 +233,7 @@ void main() {
         float atten = saturate(1.0 - dist / (11.5 * heldVal));
         atten = atten * atten;
         float facing = max(dot(worldNormal, normalize(-playerPos)), 0.18);
-        heldLight = albedo * vec3(1.0, 0.74, 0.46) * atten * heldVal * facing * 1.25;
+        heldLight = albedo * vec3(1.0, 0.74, 0.46) * atten * heldVal * facing * 0.72;
     }
 
     vec3 blockLighting = albedo * torchColor * torchFalloff + heldLight;
@@ -247,11 +247,11 @@ void main() {
     // 4. HDR Self-Emission for light-emitting blocks
     vec3 emission = vec3(0.0);
     if (isWarmEmissive) {
-        emission = albedo * vec3(4.2, 2.6, 1.15);
+        emission = albedo * vec3(3.2, 2.0, 0.95);
     } else if (isCoolEmissive) {
-        emission = albedo * vec3(1.4, 3.6, 4.4);
+        emission = albedo * vec3(1.1, 2.8, 3.4);
     } else if (isPurpleEmissive) {
-        emission = albedo * vec3(3.2, 1.1, 3.6);
+        emission = albedo * vec3(2.5, 0.9, 2.8);
     }
 
     // 5. Real Ray-Traced Global Illumination: World-Space RSM Sun Bounce + 3D Screen-Space RT GI

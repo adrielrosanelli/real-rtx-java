@@ -1,6 +1,7 @@
 #version 330 compatibility
 
 uniform sampler2D tex;
+uniform vec4 entityColor;
 uniform float alphaTestRef;
 
 in vec2 texCoord;
@@ -11,9 +12,11 @@ in vec3 worldNormal;
 /* DRAWBUFFERS:012 */
 void main() {
     vec4 albedo = texture2D(tex, texCoord) * tintColor;
-    if (albedo.a < max(alphaTestRef, 0.08)) {
+    if (albedo.a < max(alphaTestRef, 0.01)) {
         discard;
     }
+
+    albedo.rgb = mix(albedo.rgb, entityColor.rgb, entityColor.a);
 
     float blockLight = clamp((lmCoord.x - 0.03125) / 0.9375, 0.0, 1.0);
     float skyLight = clamp((lmCoord.y - 0.03125) / 0.9375, 0.0, 1.0);

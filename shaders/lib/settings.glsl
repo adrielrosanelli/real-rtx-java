@@ -10,8 +10,8 @@
 #define WIND_ANIMATION // Toggle Gentle Wind Sway on Foliage
 
 #define SHADOW_SOFTNESS 1.0 // [0.5 0.75 1.0 1.5 2.0]
-#define EXPOSURE_MULT 0.85 // [0.65 0.75 0.85 0.95 1.05 1.20]
-#define GI_INTENSITY 0.80 // [0.4 0.6 0.80 1.0 1.25 1.5]
+#define EXPOSURE_MULT 0.78 // [0.55 0.65 0.72 0.78 0.85 0.95 1.10]
+#define GI_INTENSITY 0.65 // [0.35 0.50 0.65 0.85 1.10 1.40]
 #define COLOR_SATURATION 0.78 // [0.60 0.68 0.74 0.78 0.84 0.90 1.00]
 
 const int shadowMapResolution = 2048;

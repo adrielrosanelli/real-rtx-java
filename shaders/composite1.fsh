@@ -11,7 +11,8 @@ in vec2 texCoord;
 
 vec3 extractBright(vec3 c) {
     float luma = luminance(c);
-    float knee = smoothstep(0.95, 2.4, luma);
+    // Only bloom true HDR light sources (torches, lava, glowstone, sun) — never sunlit blocks!
+    float knee = smoothstep(1.85, 3.8, luma);
     return c * knee;
 }
 

@@ -3,11 +3,11 @@
 vec3 getSunColor(float sunHeight, float rainStrength) {
     float day = smoothstep(-0.08, 0.22, sunHeight);
     float sunset = exp(-pow((sunHeight - 0.04) * 7.0, 2.0));
-    vec3 noon = vec3(1.00, 0.96, 0.90) * 2.45;
-    vec3 golden = vec3(1.02, 0.50, 0.22) * 2.25;
-    vec3 moon = vec3(0.28, 0.42, 0.74) * 0.11;
+    vec3 noon = vec3(1.00, 0.96, 0.90) * 1.45;
+    vec3 golden = vec3(1.00, 0.54, 0.26) * 1.38;
+    vec3 moon = vec3(0.28, 0.42, 0.74) * 0.09;
 
-    vec3 sunCol = mix(noon, golden, sunset * 0.82);
+    vec3 sunCol = mix(noon, golden, sunset * 0.80);
     vec3 col = mix(moon, sunCol, day);
     return col * (1.0 - rainStrength * 0.72);
 }
@@ -15,10 +15,10 @@ vec3 getSunColor(float sunHeight, float rainStrength) {
 vec3 getAmbientSkyColor(float sunHeight, float rainStrength) {
     float day = smoothstep(-0.10, 0.25, sunHeight);
     float sunset = exp(-pow((sunHeight - 0.04) * 6.0, 2.0));
-    vec3 dayAmb = vec3(0.40, 0.52, 0.70) * 0.36;
-    vec3 sunsetAmb = vec3(0.50, 0.36, 0.32) * 0.32;
-    vec3 nightAmb = vec3(0.014, 0.022, 0.046) * 0.45;
-    vec3 rainAmb = vec3(0.22, 0.25, 0.30) * mix(0.12, 0.62, day);
+    vec3 dayAmb = vec3(0.40, 0.52, 0.68) * 0.28;
+    vec3 sunsetAmb = vec3(0.46, 0.34, 0.30) * 0.25;
+    vec3 nightAmb = vec3(0.012, 0.018, 0.038) * 0.40;
+    vec3 rainAmb = vec3(0.18, 0.21, 0.26) * mix(0.10, 0.52, day);
 
     vec3 base = mix(nightAmb, mix(dayAmb, sunsetAmb, sunset * 0.65), day);
     return mix(base, rainAmb, rainStrength * 0.82);
