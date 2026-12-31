@@ -12,7 +12,7 @@ in vec3 worldNormal;
 /* DRAWBUFFERS:012 */
 void main() {
     vec4 albedo = texture2D(tex, texCoord) * tintColor;
-    if (albedo.a < max(alphaTestRef, 0.01)) {
+    if (albedo.a < 0.1) {
         discard;
     }
 
@@ -23,5 +23,5 @@ void main() {
 
     gl_FragData[0] = vec4(albedo.rgb, 1.0);
     gl_FragData[1] = vec4(normalize(worldNormal) * 0.5 + 0.5, 0.75);
-    gl_FragData[2] = vec4(blockLight, skyLight, 0.32, 0.0);
+    gl_FragData[2] = vec4(blockLight, skyLight, 0.28, 0.0);
 }
