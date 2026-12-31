@@ -1,6 +1,26 @@
-# Real RTX Java (`AdrielRTX_PT`)
+# Real RTX Java
 
-Shader pack de **Ray Tracing / Path Tracing em tempo real** para **Minecraft Java Edition (Iris Shaders)**, desenvolvido para entregar iluminação global realista, reflexos 3D, água física com cáusticas, vidro contínuo sem divisórias e alto desempenho em placas RTX/modernas.
+<p align="center">
+  <img src="./icon.png" alt="Real RTX Java Icon" width="160" />
+</p>
+
+Shader pack de **Ray Tracing / Path Tracing em tempo real** para **Minecraft Java Edition (Iris Shaders)**, desenvolvido para entregar iluminação global realista, reflexos 3D, água física com cáusticas, iluminação subaquática, vidro contínuo sem divisórias e alto desempenho.
+
+---
+
+## Galeria (In-Game)
+
+| Reflexos 3D no Lago | Horizonte e Nuvens Volumétricas |
+| :---: | :---: |
+| ![Lake Reflections](./screenshots/01_lake_reflections.png) | ![Horizon and Clouds](./screenshots/02_horizon_clouds.png) |
+
+| Refração e Cáusticas na Água | Vista Subaquática |
+| :---: | :---: |
+| ![Water Caustics](./screenshots/03_water_caustics.png) | ![Underwater View](./screenshots/04_underwater_view.png) |
+
+| Iluminação Subaquática (Glowstone) |
+| :---: |
+| ![Underwater Glowstone](./screenshots/05_underwater_glowstone.png) |
 
 ---
 
@@ -26,9 +46,9 @@ Shader pack de **Ray Tracing / Path Tracing em tempo real** para **Minecraft Jav
 
 ## Instalação
 
-1. Baixe o arquivo [`AdrielRTX_PT.zip`](./AdrielRTX_PT.zip) deste repositório.
-2. Copie o arquivo para a pasta `shaderpacks` da sua instância do Minecraft (não precisa extrair).
-3. No jogo, abra **Opções → Gráficos → Pacotes de Shaders** (ou aperte `O`), selecione **`AdrielRTX_PT.zip`** e clique em **Aplicar**.
+1. Baixe o arquivo **`RealRTXJava-v1.0.0.zip`** na aba [Releases](https://github.com/adrielrosanelli/real-rtx-java/releases).
+2. Copie o `.zip` para a pasta `shaderpacks` da sua instância do Minecraft (não precisa extrair).
+3. No jogo, abra **Opções → Gráficos → Pacotes de Shaders** (ou aperte `O`), selecione **`RealRTXJava-v1.0.0.zip`** e clique em **Aplicar**.
 
 ---
 
@@ -46,25 +66,6 @@ Dentro de **Configurações do Shader Pack** você pode ajustar em tempo real:
 - **Vento nas Folhas e Grama**
 - **Suavidade das Sombras (PCSS)**
 - **Exposição**, **Intensidade do GI** e **Saturação das Cores**
-
----
-
-## Estrutura do Repositório
-
-```text
-.
-├── AdrielRTX_PT.zip      # Pacote pronto para usar na pasta shaderpacks do Iris
-└── shaders/              # Código-fonte GLSL completo
-    ├── shaders.properties
-    ├── block.properties
-    ├── lang/             # Traduções (pt_br / en_us)
-    ├── lib/              # Bibliotecas GLSL (settings, common, sky, raytrace)
-    ├── shadow.*          # Mapa de sombras + Reflective Shadow Map (RSM)
-    ├── gbuffers_*        # Renderização de terreno, água, vidro, mobs, mão e clima
-    ├── deferred*         # Iluminação direta, PCSS, GI Ray-Traced e denoiser temporal
-    ├── composite*        # Reflexos 3D, água, vidro, godrays e bloom HDR
-    └── final.*           # Nitidez CAS, tone mapping ACES e balanço de cores
-```
 
 ## Licença
 
