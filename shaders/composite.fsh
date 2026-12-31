@@ -181,7 +181,7 @@ void main() {
             bool isMetallic = (matId > 0.28 && matId < 0.45);
 
             if (isMetallic) {
-                reflStrength = saturate(smoothness * 0.92);
+                reflStrength = saturate(smoothness * 0.62);
             }
 
             #ifdef RAIN_PUDDLES
@@ -189,14 +189,14 @@ void main() {
                 float puddleNoise = fbm2D(worldPos.xz * 0.38);
                 float puddle = smoothstep(0.44, 0.62, puddleNoise) * rainStrength;
                 wetSmooth = max(wetSmooth, mix(0.25, 0.94, puddle));
-                reflStrength = max(reflStrength, puddle * 0.82);
+                reflStrength = max(reflStrength, puddle * 0.78);
             }
             #endif
 
             if (reflStrength > 0.08 && dist0 < 96.0) {
                 vec3 reflView = reflect(viewDir, viewNormal);
                 vec3 reflWorld = normalize(mat3(gbufferModelViewInverse) * reflView);
-                vec3 skyRefl = evaluateSky(reflWorld, sunWorldDir, rainStrength, frameTimeCounter, false, true) * max(skyLight, 0.10);
+                vec3 skyRefl = evaluateSky(reflWorld, sunWorldDir, rainStrength, frameTimeCounter, false, true) * pow(skyLight, 1.8);
                 vec4 ssr = traceScreenSpaceReflection(
                     viewPos0, reflView, 1.0 - wetSmooth, noiseVal,
                     depthtex1, colortex5, gbufferProjection, gbufferProjectionInverse
@@ -204,8 +204,13 @@ void main() {
                 vec3 reflection = mix(skyRefl, ssr.rgb, ssr.a);
 
                 float cosTheta = max(dot(-viewDirWorld, worldNormal), 0.0);
-                float f0 = isMetallic ? 0.55 : 0.04;
+                float f0 = isMetallic ? 0.24 : 0.04;
                 float fresnel = fresnelSchlickScalar(cosTheta, f0);
+                // Keep dark metals grounded so they never look like see-through sky windows
+                if (isMetallic) {
+                    float baseLuma = clamp(luminance(color) * 2.2 + 0.18, 0.18, 1.0);
+                    reflection *= mix(vec3(baseLuma), normalize(color + vec3(0.05)) * baseLuma * 1.35, 0.45);
+                }
                 color = mix(color, reflection, saturate(fresnel * reflStrength));
             }
         }
