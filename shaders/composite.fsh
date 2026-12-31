@@ -232,70 +232,23 @@ void main() {
                 lit = step(sc.z - 0.0008, texture2D(shadowtex1, sc.xy).r);
             }
             float caust = computeCaustics(uwWorldPos.xz + uwWorldPos.y * 0.35, frameTimeCounter);
-            float distFade = exp(-dist0 * 0.035);
-            vec3 caustTint = mix(vec3(0.45, 0.92, 1.0), vec3(0.85, 0.98, 1.0), day);
-            color += color * sunCol * caustTint * caust * uwUp * lit * skyLight * distFade * 1.15 * (1.0 - rainStrength * 0.75);
+            float distFade = exp(-dist0 * 0.032);
+            vec3 caustTint = mix(vec3(0.45, 0.92, 1.0), vec3(0.90, 0.98, 1.0), day);
+            color += color * sunCol * caustTint * caust * uwUp * lit * skyLight * distFade * 1.45 * (1.0 - rainStrength * 0.75);
         }
         #endif
     }
 
-    // === VOLUMETRIC GODRAYS / ATMOSPHERIC & UNDERWATER SUN SHAFTS ===
-    #ifdef VOLUMETRIC_LIGHT
-    if (sunWorldDir.y > -0.02 && rainStrength < 0.92) {
-        float cosAngle = dot(viewDirWorld, lightWorldDir);
-        // Henyey-Greenstein forward scattering phase
-        float g = (isEyeInWater == 1) ? 0.62 : 0.70;
-        float g2 = g * g;
-        float phase = (1.0 - g2) / max(4.0 * PI * pow(1.0 + g2 - 2.0 * g * cosAngle, 1.5), 0.01);
-
-        if (phase > 0.015 || isEyeInWater == 1) {
-            float maxDistCap = (isEyeInWater == 1) ? 40.0 : 68.0;
-            float maxRayDist = isSky ? maxDistCap : min(dist0, maxDistCap);
-            const int VL_STEPS = 12;
-            float stepLen = maxRayDist / float(VL_STEPS);
-            float litSteps = 0.0;
-
-            for (int i = 0; i < VL_STEPS; i++) {
-                float d = (float(i) + noiseVal) * stepLen;
-                vec3 samplePlayer = viewDirWorld * d;
-                vec3 sc = playerToShadowClip(samplePlayer, shadowModelView, shadowProjection);
-                if (sc.x > 0.002 && sc.x < 0.998 && sc.y > 0.002 && sc.y < 0.998 && sc.z < 1.0) {
-                    float sd = (isEyeInWater == 1)
-                            ? texture2D(shadowtex1, sc.xy).r
-                            : texture2D(shadowtex0, sc.xy).r;
-                    litSteps += step(sc.z, sd);
-                } else {
-                    litSteps += 1.0;
-                }
-            }
-
-            float vlFactor = (litSteps / float(VL_STEPS)) * (maxRayDist / maxDistCap);
-            if (isEyeInWater == 1) {
-                // Shimmering turquoise-golden underwater sun shafts
-                float uwPhase = max(phase, 0.08);
-                vec3 uwShaftCol = mix(vec3(0.08, 0.32, 0.45), vec3(0.28, 0.78, 0.92), day);
-                vec3 uwGodray = sunCol * uwShaftCol * uwPhase * vlFactor * 0.16 * (1.0 - rainStrength * 0.75);
-                color += min(uwGodray, vec3(0.65));
-            } else {
-                float sunsetBoost = 1.0 + exp(-pow((sunWorldDir.y - 0.08) * 5.0, 2.0)) * 1.4;
-                vec3 godray = sunCol * phase * vlFactor * 0.075 * sunsetBoost * (1.0 - rainStrength * 0.8);
-                color += min(godray, vec3(0.85));
-            }
-        }
-    }
-    #endif
-
     // === ATMOSPHERIC DISTANCE FOG & PHYSICAL UNDERWATER ABSORPTION ===
     if (!isSky && !isHand) {
         if (isEyeInWater == 1) {
-            // Physical Beer-Lambert water absorption (preserves close detail & emissive lights!)
+            // Physical Beer-Lambert water absorption applied BEFORE underwater volumetric light shafts
             vec3 uwAbsorb = exp(-dist0 * vec3(0.095, 0.032, 0.018));
-            float uwFog = 1.0 - exp(-dist0 * 0.032);
-            vec3 uwScatter = mix(vec3(0.008, 0.025, 0.052), vec3(0.035, 0.18, 0.27), day);
-            // Brighter water scattering when looking upward toward the sun
+            float uwFog = 1.0 - exp(-dist0 * 0.030);
+            vec3 uwScatter = mix(vec3(0.008, 0.024, 0.050), vec3(0.032, 0.165, 0.255), day);
             float upGlow = saturate(viewDirWorld.y * 0.6 + 0.4) * day;
-            uwScatter += vec3(0.02, 0.11, 0.16) * upGlow;
-            color = color * mix(vec3(1.0), uwAbsorb, 0.65);
+            uwScatter += vec3(0.02, 0.10, 0.15) * upGlow;
+            color = color * mix(vec3(1.0), uwAbsorb, 0.62);
             color = mix(color, uwScatter, saturate(uwFog));
         } else {
             float fogStart = far * mix(0.45, 0.20, rainStrength);
@@ -306,6 +259,86 @@ void main() {
             color = mix(color, horizonFog, fogFactor);
         }
     }
+
+    // === VOLUMETRIC GODRAYS / ATMOSPHERIC & UNDERWATER SUN SHAFTS ===
+    #ifdef VOLUMETRIC_LIGHT
+    if (isEyeInWater == 1 && !isHand && rainStrength < 0.92) {
+        // Distinct 3D diagonal underwater light shafts focused by animated surface waves + blocked by real shadows!
+        float maxRayDist = isSky ? 38.0 : min(dist0, 38.0);
+        const int UW_STEPS = 16;
+        float stepLen = maxRayDist / float(UW_STEPS);
+
+        // Refracted light direction underwater (Snell's law pulls sunbeams slightly steeper downward!)
+        vec3 uwLightDir = normalize(vec3(lightWorldDir.x * 0.72, max(abs(lightWorldDir.y), 0.35), lightWorldDir.z * 0.72));
+        float cosAngle = dot(viewDirWorld, uwLightDir);
+        float forwardBoost = 0.45 + 0.85 * pow(saturate(cosAngle * 0.5 + 0.5), 2.5);
+
+        float shaftAccum = 0.0;
+        for (int i = 0; i < UW_STEPS; i++) {
+            float d = (float(i) + noiseVal) * stepLen;
+            vec3 samplePlayer = viewDirWorld * d;
+
+            // Real shadow check against opaque terrain/islands/bridges/caves
+            vec3 sc = playerToShadowClip(samplePlayer, shadowModelView, shadowProjection);
+            float shadowVis = 1.0;
+            if (sc.x > 0.002 && sc.x < 0.998 && sc.y > 0.002 && sc.y < 0.998 && sc.z < 1.0) {
+                shadowVis = step(sc.z, texture2D(shadowtex1, sc.xy).r);
+            }
+
+            if (shadowVis > 0.5) {
+                // Project sample point upward along underwater sun direction to create crisp diagonal 3D light beams!
+                vec3 sampleWorld = samplePlayer + cameraPosition;
+                vec2 projXZ = sampleWorld.xz - (uwLightDir.xz / max(uwLightDir.y, 0.32)) * sampleWorld.y;
+
+                // Dual-layer animated wave-focused light curtains (distinct visible shafts!)
+                float b1 = fbm2D(projXZ * 0.24 + vec2(frameTimeCounter * 0.09, -frameTimeCounter * 0.07));
+                float b2 = valueNoise2D(projXZ * 0.58 - vec2(frameTimeCounter * 0.14, frameTimeCounter * 0.11));
+                float beam = smoothstep(0.46, 0.78, b1 * 0.68 + b2 * 0.32);
+                beam = pow(beam, 1.55);
+
+                // Fade gently with distance and depth below surface
+                float atten = exp(-d * 0.042);
+                shaftAccum += beam * atten;
+            }
+        }
+
+        float shaftNorm = (shaftAccum / float(UW_STEPS)) * (maxRayDist / 26.0);
+        vec3 shaftTint = mix(vec3(0.18, 0.42, 0.68), vec3(0.52, 0.94, 1.00), day);
+        float timeStrength = mix(0.22, 1.0, day) * (1.0 - rainStrength * 0.75);
+        vec3 uwBeams = shaftTint * (0.55 + sunCol * 0.45) * shaftNorm * forwardBoost * timeStrength * 0.85;
+        color += min(uwBeams, vec3(0.75));
+    } else if (isEyeInWater == 0 && sunWorldDir.y > -0.02 && rainStrength < 0.92) {
+        float cosAngle = dot(viewDirWorld, lightWorldDir);
+        // Henyey-Greenstein forward scattering phase
+        float g = 0.70;
+        float g2 = g * g;
+        float phase = (1.0 - g2) / max(4.0 * PI * pow(1.0 + g2 - 2.0 * g * cosAngle, 1.5), 0.01);
+
+        if (phase > 0.015) {
+            float maxRayDist = isSky ? 68.0 : min(dist0, 68.0);
+            const int VL_STEPS = 12;
+            float stepLen = maxRayDist / float(VL_STEPS);
+            float litSteps = 0.0;
+
+            for (int i = 0; i < VL_STEPS; i++) {
+                float d = (float(i) + noiseVal) * stepLen;
+                vec3 samplePlayer = viewDirWorld * d;
+                vec3 sc = playerToShadowClip(samplePlayer, shadowModelView, shadowProjection);
+                if (sc.x > 0.002 && sc.x < 0.998 && sc.y > 0.002 && sc.y < 0.998 && sc.z < 1.0) {
+                    float sd = texture2D(shadowtex0, sc.xy).r;
+                    litSteps += step(sc.z, sd);
+                } else {
+                    litSteps += 1.0;
+                }
+            }
+
+            float vlFactor = (litSteps / float(VL_STEPS)) * (maxRayDist / 68.0);
+            float sunsetBoost = 1.0 + exp(-pow((sunWorldDir.y - 0.08) * 5.0, 2.0)) * 1.4;
+            vec3 godray = sunCol * phase * vlFactor * 0.075 * sunsetBoost * (1.0 - rainStrength * 0.8);
+            color += min(godray, vec3(0.85));
+        }
+    }
+    #endif
 
     gl_FragData[0] = vec4(max(color, vec3(0.0)), 1.0);
 }
