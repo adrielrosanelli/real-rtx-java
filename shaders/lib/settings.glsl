@@ -8,6 +8,7 @@
 #define BLOOM_ENABLED // Toggle HDR Bloom Glow
 #define RAIN_PUDDLES // Toggle Reflective Wet Surfaces During Rain
 #define WIND_ANIMATION // Toggle Gentle Wind Sway on Foliage
+#define STONE_PBR_RELIEF // Toggle 3D Normal-Map Relief & Mineral Grain on Stone Blocks
 
 #define SHADOW_SOFTNESS 1.0 // [0.5 0.75 1.0 1.5 2.0]
 #define EXPOSURE_MULT 0.78 // [0.55 0.65 0.72 0.78 0.85 0.95 1.10]

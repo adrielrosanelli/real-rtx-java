@@ -10,6 +10,7 @@ option.WATER_WAVES=Animated Water Waves
 option.BLOOM_ENABLED=HDR Emissive Bloom
 option.RAIN_PUDDLES=Wet Rain Puddles
 option.WIND_ANIMATION=Foliage Wind Animation
+option.STONE_PBR_RELIEF=3D Stone PBR Relief
 option.SHADOW_SOFTNESS=PCSS Shadow Softness
 option.EXPOSURE_MULT=Exposure
 option.GI_INTENSITY=Global Illumination Strength
