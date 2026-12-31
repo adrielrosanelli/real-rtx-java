@@ -1,0 +1,18 @@
+option.RT_GI_QUALITY=Qualidade Ray-Traced GI
+option.RT_GI_QUALITY.1=Baixa (Mais FPS)
+option.RT_GI_QUALITY.2=Média (Recomendado)
+option.RT_GI_QUALITY.3=Alta (RTX 3060+)
+
+option.RT_REFLECTIONS=Reflexos Ray-Traced
+option.RT_REFLECTIONS.comment=Reflexos 3D reais em água, gelo, vidro, metais e poças de chuva.
+
+option.VOLUMETRIC_LIGHT=Raios Volumétricos (Godrays)
+option.CLOUDS_ENABLED=Nuvens Volumétricas
+option.WATER_WAVES=Ondas Animadas na Água
+option.BLOOM_ENABLED=Bloom HDR (Brilho Emissivo)
+option.RAIN_PUDDLES=Poças Reflexivas na Chuva
+option.WIND_ANIMATION=Vento nas Folhas e Grama
+option.SHADOW_SOFTNESS=Suavidade das Sombras (PCSS)
+option.EXPOSURE_MULT=Exposição
+option.GI_INTENSITY=Intensidade da Luz Rebatida (GI)
+option.COLOR_SATURATION=Saturação das Cores

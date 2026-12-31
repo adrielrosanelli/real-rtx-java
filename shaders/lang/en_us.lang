@@ -1,0 +1,16 @@
+option.RT_GI_QUALITY=Ray-Traced GI Quality
+option.RT_GI_QUALITY.1=Low (High FPS)
+option.RT_GI_QUALITY.2=Medium (Balanced)
+option.RT_GI_QUALITY.3=High (RTX 3060+)
+
+option.RT_REFLECTIONS=Ray-Traced Reflections
+option.VOLUMETRIC_LIGHT=Volumetric Godrays
+option.CLOUDS_ENABLED=Volumetric Clouds
+option.WATER_WAVES=Animated Water Waves
+option.BLOOM_ENABLED=HDR Emissive Bloom
+option.RAIN_PUDDLES=Wet Rain Puddles
+option.WIND_ANIMATION=Foliage Wind Animation
+option.SHADOW_SOFTNESS=PCSS Shadow Softness
+option.EXPOSURE_MULT=Exposure
+option.GI_INTENSITY=Global Illumination Strength
+option.COLOR_SATURATION=Color Saturation
